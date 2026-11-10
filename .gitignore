@@ -218,3 +218,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Données produites par les scripts (recréées à chaque exécution)
+DATALAKE/1_LANDING_ZONE/**
+DATALAKE/2_CURATED_ZONE/**
+DATALAKE/3_PRODUCTION_ZONE/**
+LOGFILES/**
+
+# Mais on garde l'arborescence des zones (les .gitkeep)
+!DATALAKE/**/
+!DATALAKE/**/.gitkeep
+!LOGFILES/.gitkeep

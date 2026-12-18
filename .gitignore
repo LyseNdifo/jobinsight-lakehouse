@@ -232,3 +232,6 @@ LOGFILES/**
 !DATALAKE/**/
 !DATALAKE/**/.gitkeep
 !LOGFILES/.gitkeep
+
+# Brouillons 
+brouillons/

@@ -219,6 +219,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Données sources (pages LinkedIn / Glassdoor) : non publiées
+DATALAKE/0_SOURCE_WEB/**
+
 # Données produites par les scripts (recréées à chaque exécution)
 DATALAKE/1_LANDING_ZONE/**
 DATALAKE/2_CURATED_ZONE/**

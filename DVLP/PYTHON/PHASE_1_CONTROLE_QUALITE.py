@@ -7,22 +7,21 @@ Verifie que la Landing Zone correspond exactement aux donnees sources et que le 
 import os
 import csv
 import sys
-import hashlib
 import fnmatch
 from datetime import datetime
+
+import COMMUN
 
 
 # PARAMETRES
 
-RACINE = "C:/TD_DATALAKE"
+REPERTOIRE_SOURCE = COMMUN.REPERTOIRE_SOURCE
+REPERTOIRE_LANDING = COMMUN.REPERTOIRE_LANDING
+CHEMIN_FICHIER_CSV = COMMUN.CHEMIN_METADONNEES_TECHNIQUES
+REPERTOIRE_LOG = COMMUN.REPERTOIRE_LOG
 
-REPERTOIRE_SOURCE = RACINE + "/DATALAKE/0_SOURCE_WEB"
-REPERTOIRE_LANDING = RACINE + "/DATALAKE/1_LANDING_ZONE"
-CHEMIN_FICHIER_CSV = REPERTOIRE_LANDING + "/METADONNEES/metadonnee_technique.csv"
-
-REPERTOIRE_LOG = RACINE + "/LOGFILES"
-
-# Dossier attendu pour chaque type (defini ici, independamment du script de la phase 1)
+# Dossier attendu pour chaque type : regles definies ici, independamment du script
+# de la phase 1 et de COMMUN, pour que le controle ne reproduise pas leurs erreurs
 TYPES_DE_FICHIERS = {
     "INFO-EMP": {"filtre": "*INFO-EMP*.html", "dossier": REPERTOIRE_LANDING + "/LINKEDIN/EMP"},
     "INFO-SOC": {"filtre": "*INFO-SOC*.html", "dossier": REPERTOIRE_LANDING + "/GLASSDOOR/SOC"},
@@ -39,26 +38,12 @@ METADONNEES_OBLIGATOIRES = [
 
 # FONCTIONS UTILITAIRES
 
-def Get_datetime():
-    """Renvoie la date et l'heure actuelles au format AAAA-MM-JJ HH:MM:SS."""
-    return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-
-
 def Determiner_Type(nom_du_fichier_html):
     """Renvoie le type du fichier (INFO-EMP, INFO-SOC ou AVIS-SOC), ou None s'il n'est pas a controler."""
     for type_objet, parametres in TYPES_DE_FICHIERS.items():
         if fnmatch.fnmatch(nom_du_fichier_html, parametres["filtre"]):
             return type_objet
     return None
-
-
-def Calculer_SHA256(chemin_fichier):
-    """Calcule l'empreinte SHA-256 d'un fichier."""
-    empreinte = hashlib.sha256()
-    with open(chemin_fichier, "rb") as fichier:
-        for bloc in iter(lambda: fichier.read(65536), b""):
-            empreinte.update(bloc)
-    return empreinte.hexdigest()
 
 
 def Lister_HTML(repertoire):
@@ -111,8 +96,8 @@ def Controler_Integrite(source_par_type, landing_par_type):
         for nom in sorted(source_par_type[type_objet] & landing_par_type[type_objet]):
             chemin_source = REPERTOIRE_SOURCE + "/" + nom
             chemin_copie = parametres["dossier"] + "/" + nom
-            sha_source = Calculer_SHA256(chemin_source)
-            sha_copie = Calculer_SHA256(chemin_copie)
+            sha_source = COMMUN.Calculer_SHA256(chemin_source)
+            sha_copie = COMMUN.Calculer_SHA256(chemin_copie)
             taille_ok = os.path.getsize(chemin_source) == os.path.getsize(chemin_copie)
             identique = taille_ok and sha_source == sha_copie
             resultats.append([nom, type_objet, sha_source, sha_copie,
@@ -183,7 +168,7 @@ def Controler_Metadonnees(source_par_type):
             continue
         if fiche.get("taille_octets", "") != str(os.path.getsize(chemin_attendu)):
             anomalies.append("Taille enregistree differente de la copie : ID " + id_objet)
-        if fiche.get("empreinte_sha256", "") != Calculer_SHA256(chemin_attendu):
+        if fiche.get("empreinte_sha256", "") != COMMUN.Calculer_SHA256(chemin_attendu):
             anomalies.append("Empreinte enregistree differente de la copie : ID " + id_objet)
 
     print("    Fiches dans le CSV :", len(fiches))
@@ -205,7 +190,7 @@ def Ecrire_Rapports(bilan, resultats_integrite, horodatage):
 
     chemin_synthese = REPERTOIRE_LOG + "/controle_qualite_phase1_" + horodatage + ".txt"
     with open(chemin_synthese, "w", encoding="utf-8") as fichier_txt:
-        fichier_txt.write("CONTROLE QUALITE DE LA LANDING ZONE - " + Get_datetime() + "\n\n")
+        fichier_txt.write("CONTROLE QUALITE DE LA LANDING ZONE - " + COMMUN.Get_datetime() + "\n\n")
         for nom_controle, anomalies in bilan:
             statut = "OK" if not anomalies else "KO (" + str(len(anomalies)) + " anomalie(s))"
             fichier_txt.write(nom_controle + " : " + statut + "\n")

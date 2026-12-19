@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_fichiers
+    description: >
+      Fichiers de la Landing Zone (métadonnées techniques de la phase 1), une ligne par fichier. Sert au lignage :
+      chaque offre et chaque avis de l'entrepôt garde le nom de son fichier source et sa date d'ingestion.
+  - name: stg_offres
+    description: >
+      Offres d'emploi LinkedIn (métadonnées descriptives EMP), une ligne par fichier. Le format vertical est
+      transformé en une colonne par métadonnée (pivot) et les valeurs sont typées (date, nombres). Peut contenir
+      des doublons : ils sont retirés dans int_offres.
+  - name: stg_entreprises
+    description: >
+      Fiches entreprises Glassdoor (métadonnées descriptives SOC), une ligne par fichier, valeurs typées.
+      Peut contenir des doublons : ils sont retirés dans int_entreprises_glassdoor.
+  - name: stg_pages_avis
+    description: >
+      Pages d'avis Glassdoor (métadonnées descriptives AVI), une ligne par page : entreprise, note moyenne affichée
+      par Glassdoor, nombre d'avis sur la page.
+  - name: stg_avis
+    description: >
+      Avis de salariés (détail des pages d'avis), une ligne par avis, valeurs typées.
+      Peut contenir des doublons : ils sont retirés dans int_avis.

@@ -1,0 +1,292 @@
+version: 2
+
+models:
+  # DIMENSIONS
+
+  - name: dim_entreprise
+    description: >
+      Dimension entreprise, partagée par les deux faits. Une ligne par entreprise (251) : les 131 entreprises
+      Glassdoor (fiche, note, avis) et les 120 entreprises vues seulement dans les offres LinkedIn, non retrouvées
+      sur Glassdoor (nom seulement). Ainsi, aucune offre n'est perdue faute de correspondance.
+      Valeurs « Inconnu » ou « Ne sait pas » de Glassdoor traitées comme manquantes (vides).
+    columns:
+      - name: entreprise_cle
+        description: >
+          Clé primaire. Identifiant Glassdoor (ex. E12966) pour une entreprise Glassdoor, ou « LI- » suivi du nom
+          normalisé pour une entreprise vue seulement sur LinkedIn.
+        data_tests: [unique, not_null]
+      - name: source
+        description: Glassdoor si l'entreprise a une fiche Glassdoor, LinkedIn si elle n'apparaît que dans les offres
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Glassdoor', 'LinkedIn']
+      - name: identifiant_glassdoor
+        description: Identifiant de l'entreprise sur Glassdoor, vide pour une entreprise vue seulement sur LinkedIn
+      - name: nom_entreprise
+        description: Nom de l'entreprise tel qu'il est affiché sur Glassdoor (ou sur LinkedIn à défaut)
+      - name: nom_entreprise_normalise
+        description: >
+          Nom en minuscules, sans accents ni ponctuation, sans mots comme « Group », « SA », « SAS » (phase 2).
+          Sert à relier LinkedIn et Glassdoor ; ce n'est pas un identifiant unique.
+      - name: ville_siege
+        description: Ville du siège social
+      - name: pays_siege
+        description: Pays du siège social
+      - name: taille
+        description: Tranche d'effectif telle qu'affichée par Glassdoor (ex. « Entre 201 et 500 employés »)
+      - name: effectif_min
+        description: Borne basse de la tranche d'effectif ; sert à trier les tailles dans l'ordre
+      - name: effectif_max
+        description: Borne haute de la tranche d'effectif, vide pour « Plus de 10 000 employés »
+      - name: annee_creation
+        description: Année de création de l'entreprise
+      - name: type_entreprise
+        description: Statut de l'entreprise (ex. société cotée, filiale, entreprise privée)
+      - name: secteur
+        description: Secteur d'activité selon Glassdoor
+      - name: revenu
+        description: Tranche de chiffre d'affaires annuel selon Glassdoor
+      - name: site_web
+        description: Site web de l'entreprise
+      - name: description
+        description: Présentation de l'entreprise (disponible pour une partie des fiches seulement)
+      - name: note_glassdoor
+        description: >
+          Note moyenne affichée par Glassdoor, de 1 à 5. Vide quand Glassdoor n'en affiche pas (la valeur 0.0
+          de certaines pages est traitée comme manquante, une note allant de 1 à 5).
+        data_tests:
+          - entre_bornes:
+              arguments: {minimum: 1, maximum: 5}
+      - name: nb_avis
+        description: Nombre d'avis de salariés présents dans les données, après dédoublonnage (0 si aucun)
+      - name: note_moyenne_avis
+        description: Moyenne des notes des avis présents dans les données, après dédoublonnage (de 1 à 5)
+        data_tests:
+          - entre_bornes:
+              arguments: {minimum: 1, maximum: 5}
+
+  - name: dim_lieu
+    description: >
+      Dimension lieu des offres. Une ligne par couple ville - code postal (83). Le département et la région sont
+      calculés en phase 2 à partir du code postal, avec la table officielle départements - régions.
+    columns:
+      - name: lieu_cle
+        description: Clé primaire, calculée à partir du code postal et de la ville
+        data_tests: [unique, not_null]
+      - name: ville
+        description: Ville de l'offre, harmonisée (ex. « Paris 04 » et « Paris Area » deviennent « Paris »)
+      - name: code_postal
+        description: Code postal à 5 chiffres
+      - name: departement
+        description: Numéro du département (2 premiers chiffres du code postal, 3 pour l'outre-mer)
+      - name: region
+        description: Région administrative
+        data_tests: [not_null]
+
+  - name: dim_date
+    description: >
+      Dimension date (calendrier). Une ligne par jour, de la plus ancienne à la plus récente date des offres et des
+      avis (3 727 jours). Permet d'analyser par année, trimestre ou mois.
+    columns:
+      - name: date_cle
+        description: Clé primaire, la date du jour
+        data_tests: [unique, not_null]
+      - name: annee
+        description: Année
+      - name: trimestre
+        description: Trimestre, de 1 à 4
+      - name: mois
+        description: Numéro du mois, de 1 à 12 ; sert à trier les noms de mois
+      - name: nom_mois
+        description: Nom du mois en français
+      - name: annee_mois
+        description: Année et mois au format AAAA-MM, pour les évolutions mois par mois
+
+  - name: dim_competence
+    description: >
+      Dimension compétence. Une ligne par compétence technique (43), avec sa catégorie, issue du référentiel
+      competences écrit par l'équipe.
+    columns:
+      - name: competence
+        description: Clé primaire, le nom de la compétence (ex. SQL, Python, Power BI)
+        data_tests: [unique, not_null]
+      - name: categorie
+        description: Famille de la compétence (Langages, BI et visualisation, Big Data, Bases de données, Cloud et DevOps, ETL et intégration, Data science, Méthodes)
+        data_tests: [not_null]
+
+  # FAITS
+
+  - name: fait_offre
+    description: >
+      Fait offre d'emploi. Une ligne par offre LinkedIn (242), après dédoublonnage : une offre présente dans
+      plusieurs fichiers n'est gardée qu'une fois. Reliée à son entreprise, son lieu, sa date de publication,
+      et à ses compétences par la table de pont.
+    columns:
+      - name: offre_cle
+        description: Clé primaire, l'identifiant LinkedIn de l'offre
+        data_tests: [unique, not_null]
+      - name: entreprise_cle
+        description: Clé étrangère vers dim_entreprise.entreprise_cle
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_entreprise')
+                field: entreprise_cle
+      - name: lieu_cle
+        description: Clé étrangère vers dim_lieu.lieu_cle
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_lieu')
+                field: lieu_cle
+      - name: date_publication
+        description: >
+          Date de publication de l'offre, clé étrangère vers dim_date.date_cle. Lue dans les données structurées
+          des pages LinkedIn (le texte visible ne donne qu'une date relative, « il y a 3 semaines »).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_cle
+      - name: methode_rapprochement
+        description: >
+          Comment l'entreprise de l'offre a été reliée à Glassdoor : Exact (même nom normalisé), Ambigu (plusieurs
+          entreprises Glassdoor de même nom, celle qui a le plus d'avis est retenue), Validation manuelle
+          (référentiel correspondances_entreprises) ou Non trouvé.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Exact', 'Ambigu', 'Validation manuelle', 'Non trouve']
+      - name: libelle_emploi
+        description: Intitulé du poste
+      - name: niveau_hierarchique
+        description: Niveau du poste selon LinkedIn (Premier emploi, Confirmé, Manager, Stagiaire) ; « Non pertinent » traité comme manquant
+      - name: type_contrat
+        description: Type d'emploi selon LinkedIn (Temps plein, CDD ou mission ponctuelle, Stagiaire / Alternant)
+      - name: fonction
+        description: Fonction du poste selon LinkedIn
+      - name: secteurs
+        description: Secteur(s) d'activité de l'offre selon LinkedIn
+      - name: salaire_publie
+        description: >
+          Oui si l'offre indique un salaire, Non sinon. « Non » est une vraie information (choix de l'entreprise),
+          pas une valeur manquante : permet de calculer le taux d'offres avec salaire.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Oui', 'Non']
+      - name: salaire_texte
+        description: Mention du salaire telle qu'elle apparaît dans l'offre (ex. « 40K€ - 50K€ »)
+      - name: salaire_min_k_euros
+        description: Salaire annuel minimum en milliers d'euros ; un salaire mensuel est converti en annuel (× 12)
+        data_tests:
+          - entre_bornes:
+              arguments: {minimum: 10, maximum: 200}
+      - name: salaire_max_k_euros
+        description: Salaire annuel maximum en milliers d'euros (égal au minimum si un seul montant est indiqué)
+        data_tests:
+          - entre_bornes:
+              arguments: {minimum: 10, maximum: 200}
+      - name: nb_competences
+        description: Nombre de compétences techniques repérées dans le texte de l'offre
+      - name: nb_candidats
+        description: Nombre exact de candidats, quand LinkedIn l'affiche (entre 25 et 200)
+      - name: tranche_candidats
+        description: >
+          Nombre de candidats au moment de la collecte : « Moins de 25 », « 25 à 200 » ou « Plus de 200 ».
+          Photo à la date de collecte, pas le total final.
+      - name: texte_offre
+        description: Texte complet de l'offre
+      - name: id_objet
+        description: Lignage - ID_OBJET du fichier source dans les métadonnées (phases 1 et 2)
+      - name: fichier_source
+        description: Lignage - nom du fichier HTML source dans la Landing Zone
+      - name: date_ingestion
+        description: Lignage - date à laquelle le fichier source a été copié en Landing Zone
+
+  - name: fait_avis
+    description: >
+      Fait avis de salarié. Une ligne par avis Glassdoor (1 434), après dédoublonnage : deux avis sont identiques
+      s'ils ont la même entreprise, la même date, le même titre et les mêmes avantages. Relié à son entreprise et
+      à sa date.
+    columns:
+      - name: avis_cle
+        description: Clé primaire, identifiant de l'avis au format <ID_OBJET de la page>_<numéro> (ex. 1_03)
+        data_tests: [unique, not_null]
+      - name: entreprise_cle
+        description: Clé étrangère vers dim_entreprise.entreprise_cle (identifiant Glassdoor)
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_entreprise')
+                field: entreprise_cle
+      - name: date_avis
+        description: Date de l'avis, clé étrangère vers dim_date.date_cle (vide pour 2 avis sans date)
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_cle
+      - name: note
+        description: Note donnée par le salarié, de 1 à 5
+        data_tests:
+          - not_null
+          - entre_bornes:
+              arguments: {minimum: 1, maximum: 5}
+      - name: titre
+        description: Titre de l'avis
+      - name: statut_auteur
+        description: Statut de l'auteur (ex. salarié actuel, ancien salarié)
+      - name: poste_auteur
+        description: Poste occupé par l'auteur
+      - name: lieu_auteur
+        description: Lieu de travail de l'auteur
+      - name: situation_auteur
+        description: Situation de l'auteur (ex. « J'ai travaillé chez … à temps plein »)
+      - name: avantages
+        description: Avantages cités par l'auteur
+      - name: inconvenients
+        description: Inconvénients cités par l'auteur
+      - name: conseils_direction
+        description: Conseils de l'auteur à la direction (facultatif)
+      - name: recommande
+        description: L'auteur recommande-t-il l'entreprise (Oui / Non)
+      - name: point_de_vue
+        description: Perspectives de l'entreprise selon l'auteur (Positif / Neutre / Négatif)
+      - name: avis_pdg
+        description: Avis sur le PDG (Approuve / N'approuve pas / Sans avis)
+      - name: id_objet_page
+        description: Lignage - ID_OBJET de la page d'avis source dans les métadonnées
+      - name: fichier_source
+        description: Lignage - nom du fichier HTML source de la page d'avis
+      - name: date_ingestion
+        description: Lignage - date à laquelle le fichier source a été copié en Landing Zone
+
+  # TABLE DE PONT
+
+  - name: pont_offre_competence
+    description: >
+      Table de pont entre les offres et les compétences (relation plusieurs-à-plusieurs : une offre demande
+      plusieurs compétences, une compétence est demandée par plusieurs offres). Une ligne par couple offre -
+      compétence (866).
+    columns:
+      - name: offre_cle
+        description: Clé étrangère vers fait_offre.offre_cle (fait partie de la clé primaire)
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fait_offre')
+                field: offre_cle
+      - name: competence
+        description: Clé étrangère vers dim_competence.competence (fait partie de la clé primaire)
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_competence')
+                field: competence

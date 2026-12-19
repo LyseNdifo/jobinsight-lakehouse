@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_offres
+    description: >
+      Offres dédoublonnées. Règle : une offre présente dans plusieurs fichiers (même identifiant LinkedIn) n'est
+      gardée qu'une fois, celle du premier fichier (plus petit ID_OBJET). 254 fichiers, 242 offres distinctes.
+  - name: int_avis
+    description: >
+      Avis dédoublonnés. Règle : deux avis sont identiques s'ils ont la même entreprise, la même date, le même titre
+      et les mêmes avantages (pages d'une même entreprise présentes dans plusieurs lots). 1 537 avis, 1 434 distincts.
+  - name: int_entreprises_glassdoor
+    description: >
+      Entreprises Glassdoor dédoublonnées (une ligne par identifiant Glassdoor : 140 fiches, 131 entreprises),
+      complétées par la note affichée par Glassdoor et par le nombre et la note moyenne de leurs avis.
+  - name: int_rapprochement_entreprises
+    description: >
+      Rapprochement LinkedIn - Glassdoor (Linked Data). Pour chaque entreprise des offres, l'entreprise Glassdoor
+      correspondante. Règles appliquées dans l'ordre : 1) Exact : même nom normalisé, une seule entreprise Glassdoor ;
+      2) Ambigu : même nom normalisé, plusieurs entreprises Glassdoor, on retient celle qui a le plus d'avis ;
+      3) Validation manuelle : cas proches validés dans le référentiel correspondances_entreprises ;
+      4) Non trouvé : l'entreprise n'existe pas dans les données Glassdoor.

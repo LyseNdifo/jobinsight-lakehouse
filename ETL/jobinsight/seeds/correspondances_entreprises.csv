@@ -1,0 +1,12 @@
+nom_entreprise_normalise_offre;identifiant_glassdoor;decision;justification
+2s2i;E1303620;Oui;2s2i Groupe = 2S2I Solutions & Services (meme ESN de Montpellier)
+adthink;E1125581;Oui;Adthink = Adthink-Media (meme entreprise lyonnaise)
+alptis;E1126011;Oui;Alptis = alptis assurances (l'offre cite Alptis assurances)
+cegedim srh;E13058;Oui;Cegedim SRH est une filiale du groupe Cegedim (l'offre presente Cegedim)
+feuvert;E845851;Oui;FeuVert = Feu Vert (siege social a Ecully)
+manpower france;E2548;Oui;Manpower France = Manpower
+smile open source solutions;E1044716;Oui;Smile Open Source Solutions = Smile Group
+statkraft;E241449;Oui;Statkraft = Statkraft AS (groupe norvegien)
+teads tv;E929611;Oui;Teads.tv = Teads
+openfield;E1387356;Non;Openfield (data) et Openfield Live (evenementiel) sont deux entreprises differentes
+paris;E1464013;Non;PARIS GROUP (offre de Lumio Medical) n'est pas Paris Inn Group (hotellerie)

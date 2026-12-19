@@ -1,0 +1,44 @@
+competence;categorie
+Python;Langages
+SQL;Langages
+Java;Langages
+JavaScript;Langages
+Scala;Langages
+C++;Langages
+C#;Langages
+PHP;Langages
+SAS;Langages
+VBA;Langages
+Excel;BI et visualisation
+Power BI;BI et visualisation
+Tableau;BI et visualisation
+Qlik;BI et visualisation
+SAP;BI et visualisation
+Talend;ETL et integration
+Informatica;ETL et integration
+SSIS;ETL et integration
+Airflow;ETL et integration
+Spark;Big Data
+Hadoop;Big Data
+Hive;Big Data
+Kafka;Big Data
+NoSQL;Bases de donnees
+MongoDB;Bases de donnees
+PostgreSQL;Bases de donnees
+MySQL;Bases de donnees
+Oracle;Bases de donnees
+SQL Server;Bases de donnees
+Teradata;Bases de donnees
+Snowflake;Bases de donnees
+Elasticsearch;Bases de donnees
+AWS;Cloud et DevOps
+Azure;Cloud et DevOps
+GCP;Cloud et DevOps
+Docker;Cloud et DevOps
+Kubernetes;Cloud et DevOps
+Git;Cloud et DevOps
+Linux;Cloud et DevOps
+Machine Learning;Data science
+Deep Learning;Data science
+TensorFlow;Data science
+Agile / Scrum;Methodes

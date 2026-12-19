@@ -1,0 +1,37 @@
+version: 2
+
+seeds:
+  - name: competences
+    description: >
+      Référentiel écrit par l'équipe : la catégorie de chacune des 43 compétences repérées dans les offres
+      (Langages, BI et visualisation, Big Data, Bases de données, Cloud et DevOps, ETL et intégration, Data science,
+      Méthodes). Versionné dans Git, contrairement aux données produites.
+    columns:
+      - name: competence
+        description: Nom de la compétence, tel qu'il est repéré dans le texte des offres en phase 2
+      - name: categorie
+        description: Famille de la compétence, pour analyser les offres par grand domaine
+  - name: correspondances_entreprises
+    description: >
+      Référentiel écrit par l'équipe : décision prise à la main pour les 11 rapprochements « à vérifier » repérés
+      par le contrôle qualité de la phase 2 (9 acceptés, 2 refusés). Chaque décision est justifiée : la règle est
+      traçable et modifiable sans toucher au code.
+    columns:
+      - name: nom_entreprise_normalise_offre
+        description: Nom normalisé de l'entreprise côté LinkedIn
+      - name: identifiant_glassdoor
+        description: Entreprise Glassdoor candidate
+      - name: decision
+        description: Oui si les deux noms désignent la même entreprise, Non sinon
+      - name: justification
+        description: Raison de la décision
+  - name: metadonnee_technique
+    description: Copie brute des métadonnées techniques de la phase 1 (Landing Zone), au format vertical ID_OBJET ; COLONNE ; VALEUR
+  - name: metadonnee_descriptive_EMP
+    description: Copie brute des métadonnées descriptives des offres d'emploi (phase 2), au format vertical
+  - name: metadonnee_descriptive_SOC
+    description: Copie brute des métadonnées descriptives des fiches entreprises (phase 2), au format vertical
+  - name: metadonnee_descriptive_AVI
+    description: Copie brute des métadonnées descriptives des pages d'avis (phase 2), au format vertical
+  - name: metadonnee_descriptive_AVI_detail
+    description: Copie brute des métadonnées descriptives des avis, un avis par identifiant <page>_<numéro> (phase 2), au format vertical

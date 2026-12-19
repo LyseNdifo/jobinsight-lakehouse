@@ -1,0 +1,21 @@
+version: 2
+
+exposures:
+  - name: tableau_de_bord_jobinsight
+    label: Tableau de bord JobInsight (Power BI)
+    type: dashboard
+    maturity: medium
+    description: >
+      Tableau de bord Power BI de la phase 4 : recherche d'offres selon des criteres (region,
+      competences, contrat), fiche detaillee d'une entreprise (note, avis, taille), statistiques
+      sur les offres et les entreprises.
+    depends_on:
+      - ref('fait_offre')
+      - ref('fait_avis')
+      - ref('dim_entreprise')
+      - ref('dim_lieu')
+      - ref('dim_date')
+      - ref('dim_competence')
+      - ref('pont_offre_competence')
+    owner:
+      name: Equipe JobInsight

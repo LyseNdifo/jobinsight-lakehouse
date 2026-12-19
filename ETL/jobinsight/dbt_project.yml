@@ -1,0 +1,78 @@
+# PROJET DBT - PHASE 3 : ENTREPOT DE DONNEES (ETL / ELT)
+# Charge les metadonnees de la Landing Zone et de la Curated Zone dans PostgreSQL,
+# les nettoie, les dedoublonne et construit le modele decisionnel en etoile.
+
+name: 'jobinsight'
+version: '1.0.0'
+profile: 'jobinsight'
+
+# Fichiers CSV charges par "dbt seed" :
+# - seeds : referentiels ecrits a la main (versionnes dans Git)
+# - les deux dossiers METADONNEES du datalake : produits par les phases 1 et 2
+seed-paths:
+  - "seeds"
+  - "../../DATALAKE/1_LANDING_ZONE/METADONNEES"
+  - "../../DATALAKE/2_CURATED_ZONE/METADONNEES"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+clean-targets:
+  - "target"
+
+seeds:
+  jobinsight:
+    +delimiter: ";"
+    +quote_columns: false
+    # Copie les descriptions du catalogue dans PostgreSQL (commentaires visibles dans DBeaver et Power BI)
+    +persist_docs:
+      relation: true
+      columns: true
+    # Metadonnees du datalake : copie brute au format vertical, schema "datalake".
+    # Toutes les valeurs sont chargees en texte ; elles sont typees ensuite dans les modeles staging.
+    metadonnee_technique:
+      +schema: datalake
+      +alias: metadonnee_technique
+      +column_types: {ID_OBJET: text, COLONNE: text, VALEUR: text}
+    metadonnee_descriptive_EMP:
+      +schema: datalake
+      +alias: metadonnee_descriptive_emp
+      +column_types: {ID_OBJET: text, COLONNE: text, VALEUR: text}
+    metadonnee_descriptive_SOC:
+      +schema: datalake
+      +alias: metadonnee_descriptive_soc
+      +column_types: {ID_OBJET: text, COLONNE: text, VALEUR: text}
+    metadonnee_descriptive_AVI:
+      +schema: datalake
+      +alias: metadonnee_descriptive_avi
+      +column_types: {ID_OBJET: text, COLONNE: text, VALEUR: text}
+    metadonnee_descriptive_AVI_detail:
+      +schema: datalake
+      +alias: metadonnee_descriptive_avi_detail
+      +column_types: {ID_OBJET: text, COLONNE: text, VALEUR: text}
+    # Referentiels ecrits a la main (dossier seeds) : schema "referentiel"
+    correspondances_entreprises:
+      +schema: referentiel
+    competences:
+      +schema: referentiel
+
+models:
+  jobinsight:
+    # Copie les descriptions du catalogue dans PostgreSQL (commentaires visibles dans DBeaver et Power BI)
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: entrepot
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false
+  enable_state: false

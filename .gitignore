@@ -233,5 +233,8 @@ LOGFILES/**
 !DATALAKE/**/.gitkeep
 !LOGFILES/.gitkeep
 
+# dbt : journaux d'exécution (recréés à chaque lancement)
+ETL/jobinsight/logs/
+
 # Brouillons 
 brouillons/

@@ -238,3 +238,6 @@ ETL/jobinsight/logs/
 
 # Brouillons 
 brouillons/
+
+# Tableau de bord Power BI (contient une copie des données)
+*.pbix
